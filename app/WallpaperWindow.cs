@@ -48,7 +48,9 @@ sealed class WallpaperWindow : Form
         core.Settings.AreDefaultContextMenusEnabled = false;
         core.Settings.AreDevToolsEnabled = false;
         core.Settings.IsStatusBarEnabled = false;
-        core.SetVirtualHostNameToFolderMapping("awitwall.app", Unpack(), CoreWebView2HostResourceAccessKind.Allow);
+        // A new address per version, so an update never shows files the browser kept from the last one.
+        var host = $"v{Assembly.GetExecutingAssembly().GetName().Version!.ToString(3).Replace('.', '-')}.awitwall.app";
+        core.SetVirtualHostNameToFolderMapping(host, Unpack(), CoreWebView2HostResourceAccessKind.Allow);
         core.WebMessageReceived += (_, e) =>
         {
             if (e.TryGetWebMessageAsString() != "ready") return;
@@ -61,7 +63,7 @@ sealed class WallpaperWindow : Form
             Ready = false;
             if (e.ProcessFailedKind != CoreWebView2ProcessFailedKind.BrowserProcessExited) core.Reload();
         };
-        core.Navigate("https://awitwall.app/index.html");
+        core.Navigate($"https://{host}/index.html");
     }
 
     public void Send(object message)
