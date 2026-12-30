@@ -30,7 +30,7 @@ Start-Process out\AwitWall.exe -ArgumentList '--startup'; Start-Sleep 10
 $app = Get-Process AwitWall | Select-Object -First 1; "hidden from outside: $([U]::Hide($app.Id))"; Clear-Desk; Shot '6-quiet-start'
 [Windows.Media.Playback.MediaPlayer,Windows.Media,ContentType=WindowsRuntime] | Out-Null
 $mp = New-Object Windows.Media.Playback.MediaPlayer; $mp.CommandManager.IsEnabled = $false
-$c = $mp.SystemMediaTransportControls; $c.IsEnabled = $true; $c.IsPlayEnabled = $true
+$c = $mp.SystemMediaTransportControls; $c.IsEnabled = $true; $c.IsPlayEnabled = $true; $c.IsPauseEnabled = $true
 $c.DisplayUpdater.Type = [Windows.Media.MediaPlaybackType,Windows.Media,ContentType=WindowsRuntime]::Music
 $c.DisplayUpdater.MusicProperties.Title = 'Yellow'; $c.DisplayUpdater.MusicProperties.Artist = 'Coldplay'; $c.DisplayUpdater.MusicProperties.AlbumTitle = 'Parachutes'; $c.DisplayUpdater.Update()
 $t = New-Object Windows.Media.SystemMediaTransportControlsTimelineProperties
@@ -40,7 +40,7 @@ $c.PlaybackStatus = 'Paused'; Start-Sleep 7; Shot '8-paused'; Probe 'paused'
 Start-Process out\AwitWall.exe; Start-Sleep 3; Press 'Exit AwitWall'; Start-Sleep 3; "after exit: [$(Procs)]"
 Get-Content "$env:LOCALAPPDATA\AwitWall\log.txt"
 $files = Get-ChildItem test\*.png | Sort-Object Name
-$sheet = New-Object Drawing.Bitmap 1800, 700; $g = [Drawing.Graphics]::FromImage($sheet); $n = 0
+$sheet = New-Object Drawing.Bitmap 1800, 1040; $g = [Drawing.Graphics]::FromImage($sheet); $n = 0
 foreach ($x in $files) { $i = [Drawing.Image]::FromFile($x.FullName); $g.DrawImage($i, ($n % 4) * 450, [math]::Floor($n / 4) * 345, 445, 334); $i.Dispose(); $n++ }
 $sheet.Save("$pwd\sheet.jpg", [Drawing.Imaging.ImageFormat]::Jpeg)
 $s = [Convert]::ToBase64String([IO.File]::ReadAllBytes("$pwd\sheet.jpg"))
