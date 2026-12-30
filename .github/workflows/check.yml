@@ -1,0 +1,13 @@
+name: Check
+on: { push: { branches: [check] } }
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet publish app/AwitWall.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o out
+      - shell: powershell
+        run: ./check.ps1
