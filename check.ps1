@@ -23,6 +23,11 @@ Press 'Show a preview on my desktop'; Start-Sleep 3; Shot '2-preview3s'; Start-S
 Start-Process out\AwitWall.exe; Start-Sleep 5; "after second open: $(Procs)"; Shot '5-opened-again'
 Press 'Close window'; Start-Sleep 2; "after close: $(Procs)"
 "hidden from outside: $([U]::Hide($app.Id))"
+Stop-Process -Name AwitWall -Force; Start-Sleep 1
+$f = "$env:APPDATA\AwitWall\settings.json"; $j = Get-Content $f | ConvertFrom-Json; $j.AnyPlayer = $true; $j | ConvertTo-Json | Set-Content $f
+"run key: $((Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run).AwitWall)"
+Start-Process out\AwitWall.exe -ArgumentList '--startup'; Start-Sleep 10
+$app = Get-Process AwitWall | Select-Object -First 1; "hidden from outside: $([U]::Hide($app.Id))"; Clear-Desk; Shot '6-quiet-start'
 [Windows.Media.Playback.MediaPlayer,Windows.Media,ContentType=WindowsRuntime] | Out-Null
 $mp = New-Object Windows.Media.Playback.MediaPlayer; $mp.CommandManager.IsEnabled = $false
 $c = $mp.SystemMediaTransportControls; $c.IsEnabled = $true; $c.IsPlayEnabled = $true
@@ -30,12 +35,7 @@ $c.DisplayUpdater.Type = [Windows.Media.MediaPlaybackType,Windows.Media,ContentT
 $c.DisplayUpdater.MusicProperties.Title = 'Yellow'; $c.DisplayUpdater.MusicProperties.Artist = 'Coldplay'; $c.DisplayUpdater.MusicProperties.AlbumTitle = 'Parachutes'; $c.DisplayUpdater.Update()
 $t = New-Object Windows.Media.SystemMediaTransportControlsTimelineProperties
 $t.StartTime = 0; $t.EndTime = [TimeSpan]::FromSeconds(267); $t.Position = [TimeSpan]::FromSeconds(33)
-Stop-Process -Name AwitWall -Force; Start-Sleep 1
-$f = "$env:APPDATA\AwitWall\settings.json"; $j = Get-Content $f | ConvertFrom-Json; $j.AnyPlayer = $true; $j | ConvertTo-Json | Set-Content $f
-"run key: $((Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run).AwitWall)"
-Start-Process out\AwitWall.exe -ArgumentList '--startup'; Start-Sleep 10
-$app = Get-Process AwitWall | Select-Object -First 1; "hidden from outside: $([U]::Hide($app.Id))"; Clear-Desk; Shot '6-quiet-start'
-$c.PlaybackStatus = 'Playing'; $c.UpdateTimelineProperties($t); Start-Sleep 5; Probe 'playing'; "status: $($c.PlaybackStatus) enabled: $($c.IsEnabled)"; Get-Content "$env:LOCALAPPDATA\AwitWall\log.txt" -Tail 4; $c.DisplayUpdater.Update(); Start-Sleep 9; Shot '7-playing'; Probe 'playing2'
+$c.PlaybackStatus = 'Playing'; $c.UpdateTimelineProperties($t); Start-Sleep 5; Shot '6b-play5s'; Probe 'playing'; "status: $($c.PlaybackStatus) enabled: $($c.IsEnabled)"; Get-Content "$env:LOCALAPPDATA\AwitWall\log.txt" -Tail 4; $c.DisplayUpdater.Update(); Start-Sleep 9; Shot '7-playing'; Probe 'playing2'
 $c.PlaybackStatus = 'Paused'; Start-Sleep 7; Shot '8-paused'; Probe 'paused'
 Start-Process out\AwitWall.exe; Start-Sleep 3; Press 'Exit AwitWall'; Start-Sleep 3; "after exit: [$(Procs)]"
 Get-Content "$env:LOCALAPPDATA\AwitWall\log.txt"
