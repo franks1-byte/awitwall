@@ -22,6 +22,7 @@ sealed partial class NowPlaying
     public bool Playing { get; private set; }
     public double Position { get; private set; }
     public Session? Current { get; private set; }
+    string seen = "?";
 
     public async Task Update(bool anyPlayer)
     {
@@ -49,6 +50,8 @@ sealed partial class NowPlaying
     Session? Choose(bool anyPlayer)
     {
         var all = manager!.GetSessions();
+        var now = string.Join(", ", all.Select(x => $"{x.SourceAppUserModelId} {(IsPlaying(x) ? "playing" : "not playing")}"));
+        if (now != seen) Log.Write("players: " + ((seen = now) == "" ? "none" : now));
         var spotify = all.Where(x => x.SourceAppUserModelId.Contains("spotify", StringComparison.OrdinalIgnoreCase)).ToList();
         var pool = spotify.Count > 0 || !anyPlayer ? spotify : all.ToList();
         if (anyPlayer && !pool.Any(IsPlaying)) pool = all.ToList();

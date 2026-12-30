@@ -20,7 +20,9 @@ sealed class Settings
     public static Settings Load()
     {
         try { return JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new(); }
-        catch { return new(); }
+        catch (FileNotFoundException) { return new(); }
+        catch (DirectoryNotFoundException) { return new(); }
+        catch (Exception e) { Log.Write("settings: " + e.Message); return new(); }
     }
 
     public void Save()
