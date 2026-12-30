@@ -8,14 +8,35 @@ static class Program
     [STAThread]
     static void Main(string[] args)
     {
+        // "--test <folder>" plays the sample song and saves pictures. The build uses it to check the app.
+        var test = args.Length > 1 && args[0] == "--test" ? args[1] : null;
+        using var show = new EventWaitHandle(false, EventResetMode.AutoReset, "AwitWall.Show");
+        if (test is null && OtherCopyAnswers(show)) return;
         using var one = new Mutex(true, "AwitWall.OneCopy", out var first);
-        if (!first) return;
+        if (!first) { show.Set(); return; }
         ApplicationConfiguration.Initialize();
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         Application.ThreadException += (_, e) => Log.Write("error: " + e.Exception);
-        // "--test <folder>" plays the sample song and saves pictures. The build uses it to check the app.
-        var test = args.Length > 1 && args[0] == "--test" ? args[1] : null;
-        Application.Run(new App(test));
+        Log.Write($"AwitWall {Application.ProductVersion} started");
+        Application.Run(new App(test, show, quiet: args.Contains("--startup")));
+    }
+
+    /// <summary>The same version is already running: ask it to open its window. Another version: replace it.</summary>
+    static bool OtherCopyAnswers(EventWaitHandle show)
+    {
+        var me = Process.GetCurrentProcess();
+        var mine = FileVersionInfo.GetVersionInfo(Environment.ProcessPath!).FileVersion;
+        foreach (var p in Process.GetProcesses().Where(p => p.Id != me.Id && p.SessionId == me.SessionId && p.ProcessName.StartsWith("AwitWall", StringComparison.OrdinalIgnoreCase)))
+        {
+            try
+            {
+                if (p.MainModule?.FileVersionInfo.FileVersion == mine) { show.Set(); return true; }
+                p.Kill(true);
+                p.WaitForExit(5000);
+            }
+            catch (Exception e) { Log.Write("other copy: " + e.Message); }
+        }
+        return false;
     }
 }
 
@@ -33,6 +54,11 @@ sealed class App : ApplicationContext
     readonly System.Windows.Forms.Timer clock = new() { Interval = 400 };
     readonly Watcher watcher;
     readonly string? test;
+    readonly bool quiet;
+    readonly Icon icon;
+    readonly RegisteredWaitHandle? showCalls;
+    StatusWindow? panel;
+    DateTime? preview;
     List<WallpaperWindow> windows = new();
     Track track = Track.None;
     object? song;
@@ -41,12 +67,17 @@ sealed class App : ApplicationContext
     DateTime lastPlaying = DateTime.MinValue;
     CancellationTokenSource search = new();
 
-    public App(string? test)
+    public App(string? test, EventWaitHandle show, bool quiet)
     {
         this.test = test;
-        using var icon = typeof(App).Assembly.GetManifestResourceStream("icon.ico")!;
-        tray = new NotifyIcon { Icon = new Icon(icon), Text = "AwitWall", Visible = true, ContextMenuStrip = new ContextMenuStrip() };
+        this.quiet = quiet;
+        using var file = typeof(App).Assembly.GetManifestResourceStream("icon.ico")!;
+        icon = new Icon(file);
+        tray = new NotifyIcon { Icon = icon, Text = "AwitWall", Visible = true, ContextMenuStrip = new ContextMenuStrip() };
         tray.ContextMenuStrip.Opening += (_, e) => { Menu(tray.ContextMenuStrip.Items); e.Cancel = false; };
+        tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) OpenPanel(); };
+        var ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
+        showCalls = ThreadPool.RegisterWaitForSingleObject(show, (_, _) => ui.Post(_ => OpenPanel(), null), null, Timeout.Infinite, false);
         watcher = new Watcher(() => _ = Rebuild());
         SystemEvents.DisplaySettingsChanged += (_, _) => watcher.Later();
         SystemEvents.SessionSwitch += (_, e) => locked = e.Reason switch
@@ -60,6 +91,7 @@ sealed class App : ApplicationContext
 
     async Task Begin()
     {
+        if (test is null && !quiet) OpenPanel();
         if (!await Rebuild()) return;
         if (test is not null) { await RunTest(); return; }
         if (!settings.Welcomed)
@@ -67,11 +99,69 @@ sealed class App : ApplicationContext
             settings.Welcomed = true;
             settings.Save();
             Settings.StartsWithWindows = true;
-            tray.ShowBalloonTip(8000, "AwitWall is ready", "Play a song on Spotify and look at your desktop. It starts with Windows; right-click this icon to change that.", ToolTipIcon.None);
         }
         Settings.RefreshStartup();
         clock.Tick += async (_, _) => await Tick();
         clock.Start();
+    }
+
+    void OpenPanel()
+    {
+        if (test is not null) return;
+        if (panel is null)
+        {
+            panel = new StatusWindow(icon, Styles.Select(s => s.name));
+            panel.Preview += StartPreview;
+            panel.ExitApp += Quit;
+            panel.StyleChosen += name => { foreach (var w in windows) settings.Styles[w.Screen.DeviceName] = Styles.First(s => s.name == name).id; Apply(); };
+            panel.FormClosed += (_, _) => panel = null;
+        }
+        RefreshPanel();
+        panel.Show();
+        if (panel.WindowState == FormWindowState.Minimized) panel.WindowState = FormWindowState.Normal;
+        panel.TopMost = true; // comes to the front, then behaves like any other window
+        panel.TopMost = false;
+        panel.Activate();
+    }
+
+    void RefreshPanel()
+    {
+        if (panel is null) return;
+        var id = windows.Count > 0 ? settings.StyleFor(windows[0].Screen) : "auto";
+        var detail = track.Title != "" ? $"{track.Title}, {track.Artist}" : "Play a song on the Spotify desktop app. Its lyrics appear on your desktop.";
+        panel.Fill(preview is not null ? "Showing a preview" : status, detail, Styles.FirstOrDefault(s => s.id == id).name ?? Styles[0].name);
+    }
+
+    static readonly object Sample = new { type = "song", title = "Song for the Road", artist = "AwitWall", duration = 40, lrc = "[00:00.50]City lights on the window\n[00:03.00]rain along the road\n[00:05.50]jeepney radio singing\n[00:08.00]the only song I know\n[00:10.50]Sing along, sing along\n[00:13.00]all the way back home", cover = (string?)null };
+
+    /// <summary>Plays the sample song on the desktop for a moment, without Spotify.</summary>
+    void StartPreview()
+    {
+        preview = DateTime.UtcNow;
+        track = Track.None;
+        song = Sample;
+        foreach (var w in windows) w.Send(Sample);
+        try
+        {
+            // Clears the screen so the desktop can be seen.
+            dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application")!)!;
+            shell.MinimizeAll();
+        }
+        catch (Exception e) { Log.Write("minimise: " + e.Message); }
+    }
+
+    bool PreviewStep()
+    {
+        if (preview is not { } from) return false;
+        var pos = (DateTime.UtcNow - from).TotalSeconds;
+        if (pos > 16) { preview = null; song = null; return false; }
+        foreach (var w in windows.Where(w => w.Ready))
+        {
+            w.Send(new { type = "sleep", on = false });
+            w.Send(new { type = "time", position = pos, playing = true });
+            w.Reveal();
+        }
+        return true;
     }
 
     async Task<bool> Rebuild()
@@ -108,6 +198,7 @@ sealed class App : ApplicationContext
         busy = true;
         try
         {
+            if (PreviewStep()) return;
             await player.Update(settings.AnyPlayer);
             var on = player.Playing && player.Track.Title != "";
             if (on) lastPlaying = DateTime.UtcNow;
@@ -141,13 +232,14 @@ sealed class App : ApplicationContext
             else if (status is "Paused" or "Waiting for Spotify") status = "Playing";
         }
         catch (Exception e) { Log.Write("tick: " + e.Message); }
-        finally { busy = false; }
+        finally { busy = false; RefreshPanel(); }
     }
 
     /// <summary>New song: show its title at once, then bring in the lyrics and the cover.</summary>
     async void Change(Track t)
     {
         track = t;
+        Log.Write($"song: {t.Title}, {t.Artist}, {t.Duration:0} s");
         search.Cancel();
         var mine = search = new CancellationTokenSource();
         status = "Looking for lyrics";
@@ -162,6 +254,7 @@ sealed class App : ApplicationContext
             {
                 lrc = await Lyrics.Find(t, mine.Token);
                 status = lrc == "" ? "No timed lyrics for this song" : "Lyrics on";
+                Log.Write(status);
                 break;
             }
             catch (Exception e)
@@ -191,6 +284,7 @@ sealed class App : ApplicationContext
     void Menu(ToolStripItemCollection m)
     {
         m.Clear();
+        m.Add(new ToolStripMenuItem("Open AwitWall", null, (_, _) => OpenPanel()));
         m.Add(new ToolStripMenuItem(track.Title == "" ? "No song yet" : $"{track.Title}, {track.Artist}".Replace("&", "&&")) { Enabled = false });
         m.Add(new ToolStripMenuItem(status) { Enabled = false });
         m.Add(new ToolStripSeparator());
@@ -221,6 +315,8 @@ sealed class App : ApplicationContext
 
     void Quit()
     {
+        showCalls?.Unregister(null);
+        panel?.Dispose();
         clock.Stop();
         tray.Visible = false;
         foreach (var w in windows) w.Dispose();

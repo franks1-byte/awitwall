@@ -11,10 +11,10 @@ Your desktop wallpaper sings along. Play a song on Spotify and its lyrics appear
 ## Install
 
 1. Download `AwitWall.exe` from the [latest release](https://github.com/franks1-byte/awitwall/releases/latest).
-2. Open it once. If Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**. The app is new and not code-signed, so Windows does not recognise it yet.
-3. Play a song on the Spotify desktop app.
+2. Open it. If Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**. The app is new and not code-signed, so Windows does not recognise it yet.
+3. Choose **Show a preview on my desktop** to see it straight away, or play a song on the Spotify desktop app.
 
-From then on it starts with Windows and waits in the system tray. There is no Spotify login, API key or account to set up.
+You can close the AwitWall window; the wallpaper keeps running. It starts with Windows and waits in the system tray. Open the app again, or click its tray icon, to bring the window back. There is no Spotify login, API key or account to set up.
 
 Requires 64-bit Windows 10 (version 1809 or later) or Windows 11, and an internet connection for lyrics.
 

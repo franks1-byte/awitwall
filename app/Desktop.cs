@@ -43,6 +43,7 @@ static class Desktop
             if (SetParent(window, parent) == IntPtr.Zero) return false;
             Place(window, parent, area, layer != IntPtr.Zero ? IntPtr.Zero : view);
         }
+        ShowWindow(window, 8); // shows it even if another program had hidden it
         Log.Write($"attached, raised={raised}, area={area}");
         return true;
     }
@@ -85,6 +86,7 @@ static class Desktop
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] static extern nint SetWindowLongPtr(IntPtr h, int i, nint v);
     [DllImport("user32.dll")] static extern bool SetLayeredWindowAttributes(IntPtr h, uint k, byte a, uint f);
     [DllImport("user32.dll")] static extern int MapWindowPoints(IntPtr a, IntPtr b, ref POINT p, uint n);
+    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int how);
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);

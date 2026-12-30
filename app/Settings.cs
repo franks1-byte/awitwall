@@ -41,7 +41,7 @@ sealed class Settings
         set
         {
             using var k = Registry.CurrentUser.CreateSubKey(RunKey);
-            if (value) k.SetValue("AwitWall", $"\"{Environment.ProcessPath}\"");
+            if (value) k.SetValue("AwitWall", $"\"{Environment.ProcessPath}\" --startup");
             else k.DeleteValue("AwitWall", false);
         }
     }

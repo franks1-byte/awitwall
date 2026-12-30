@@ -55,6 +55,7 @@ sealed class WallpaperWindow : Form
         {
             if (e.TryGetWebMessageAsString() != "ready") return;
             Ready = true;
+            Log.Write($"page ready on {Screen.DeviceName}");
             BecameReady?.Invoke(this);
         };
         core.ProcessFailed += (_, e) =>
@@ -75,8 +76,8 @@ sealed class WallpaperWindow : Form
     {
         if (Shown2) return;
         Shown2 = true;
-        if (!Desktop.Attach(Handle, Screen.Bounds)) Log.Write("could not attach to the desktop");
         Visible = true;
+        if (!Desktop.Attach(Handle, Screen.Bounds)) Log.Write("could not attach to the desktop");
     }
 
     public void Conceal()
