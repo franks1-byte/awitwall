@@ -30,7 +30,7 @@ $f = "$env:APPDATA\AwitWall\settings.json"; $j = Get-Content $f | ConvertFrom-Js
 "run key: $((Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run).AwitWall)"
 Start-Process out\AwitWall.exe -ArgumentList '--startup'; Start-Sleep 10
 $app = Get-Process AwitWall | Select-Object -First 1; "hidden from outside: $([U]::Hide($app.Id))"; Clear-Desk; Shot '6-quiet-start'
-$c.PlaybackStatus = 'Playing'; $c.UpdateTimelineProperties($t); Start-Sleep 9; Shot '7-playing'
+Get-Content $f; $c.PlaybackStatus = 'Playing'; $c.UpdateTimelineProperties($t); Start-Sleep 5; "status: $($c.PlaybackStatus) enabled: $($c.IsEnabled)"; Get-Content "$env:LOCALAPPDATA\AwitWall\log.txt" -Tail 4; $c.DisplayUpdater.Update(); Start-Sleep 9; Shot '7-playing'
 $c.PlaybackStatus = 'Paused'; Start-Sleep 7; Shot '8-paused'
 Start-Process out\AwitWall.exe; Start-Sleep 3; Press 'Exit AwitWall'; Start-Sleep 3; "after exit: [$(Procs)]"
 Get-Content "$env:LOCALAPPDATA\AwitWall\log.txt"
