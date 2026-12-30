@@ -6,6 +6,11 @@ $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
 function Clear-Desk { (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1 }
 function Shot($n) { $i = New-Object Drawing.Bitmap $b.Width, $b.Height; $g = [Drawing.Graphics]::FromImage($i); $g.CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size); $i.Save("$pwd\test\$n.png"); $g.Dispose(); $i.Dispose() }
 function Procs { (Get-Process AwitWall* | ForEach-Object { "$($_.Id):$($_.MainModule.FileVersionInfo.FileVersion)" }) -join ' ' }
+
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+[Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager,Windows.Media.Control,ContentType=WindowsRuntime] | Out-Null
+$asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0].MakeGenericMethod([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+function Probe($n) { $k = $asTask.Invoke($null, @([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync())); $k.Wait(5000) | Out-Null; "$(Get-Date -Format HH:mm:ss) $n sees: " + (($k.Result.GetSessions() | ForEach-Object { "$($_.SourceAppUserModelId) $($_.GetPlaybackInfo().PlaybackStatus)" }) -join ', ') }
 Clear-Desk
 New-Item -ItemType Directory -Force old | Out-Null
 Invoke-WebRequest https://github.com/franks1-byte/awitwall/releases/download/v1.1.1/AwitWall.exe -OutFile old\AwitWall.exe
@@ -30,8 +35,8 @@ $f = "$env:APPDATA\AwitWall\settings.json"; $j = Get-Content $f | ConvertFrom-Js
 "run key: $((Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run).AwitWall)"
 Start-Process out\AwitWall.exe -ArgumentList '--startup'; Start-Sleep 10
 $app = Get-Process AwitWall | Select-Object -First 1; "hidden from outside: $([U]::Hide($app.Id))"; Clear-Desk; Shot '6-quiet-start'
-Get-Content $f; $c.PlaybackStatus = 'Playing'; $c.UpdateTimelineProperties($t); Start-Sleep 5; "status: $($c.PlaybackStatus) enabled: $($c.IsEnabled)"; Get-Content "$env:LOCALAPPDATA\AwitWall\log.txt" -Tail 4; $c.DisplayUpdater.Update(); Start-Sleep 9; Shot '7-playing'
-$c.PlaybackStatus = 'Paused'; Start-Sleep 7; Shot '8-paused'
+$c.PlaybackStatus = 'Playing'; $c.UpdateTimelineProperties($t); Start-Sleep 5; Probe 'playing'; "status: $($c.PlaybackStatus) enabled: $($c.IsEnabled)"; Get-Content "$env:LOCALAPPDATA\AwitWall\log.txt" -Tail 4; $c.DisplayUpdater.Update(); Start-Sleep 9; Shot '7-playing'; Probe 'playing2'
+$c.PlaybackStatus = 'Paused'; Start-Sleep 7; Shot '8-paused'; Probe 'paused'
 Start-Process out\AwitWall.exe; Start-Sleep 3; Press 'Exit AwitWall'; Start-Sleep 3; "after exit: [$(Procs)]"
 Get-Content "$env:LOCALAPPDATA\AwitWall\log.txt"
 $files = Get-ChildItem test\*.png | Sort-Object Name
