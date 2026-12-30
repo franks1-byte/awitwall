@@ -23,11 +23,19 @@ sealed partial class NowPlaying
     public double Position { get; private set; }
     public Session? Current { get; private set; }
     string seen = "?";
+    DateTime asked = DateTime.MinValue;
 
     public async Task Update(bool anyPlayer)
     {
         manager ??= await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
         var s = Choose(anyPlayer);
+        if ((s is null || !IsPlaying(s)) && DateTime.UtcNow - asked > TimeSpan.FromSeconds(1.5))
+        {
+            // Windows can leave an old list behind; ask for a new one while nothing seems to play.
+            asked = DateTime.UtcNow;
+            manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+            s = Choose(anyPlayer);
+        }
         Current = s;
         if (s is null) { Playing = false; Track = Track.None; return; }
 
