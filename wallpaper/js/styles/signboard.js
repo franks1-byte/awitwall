@@ -1,4 +1,4 @@
-// Karatula ("signboard"): each phrase becomes its own small poster.
+// Signboard: each phrase becomes its own small poster.
 import { FONT, bare, measure, fit, layout, outExpo, outBack, outCubic, prog, clamp, lerp, rand } from '../util.js';
 import { hex, hsl, css, mix, contrast } from '../color.js';
 import { at, lineAlpha } from '../lyrics.js';
@@ -133,7 +133,7 @@ const draw = {
       x.restore();
     }
     const big = Math.min(W, H);
-    for (const [fx, fy, fs, dir] of [[0.17, 0.24, 0.62, 1], [0.84, 0.74, 0.7, -1], [0.22, 0.8, 0.36, -1]]) {
+    for (const [fx, fy, fs, dir] of [[0.17, 0.24, 0.62, 1], [0.84, 0.74, 0.7, -1], [0.11, 0.86, 0.3, -1]]) {
       const e = prog(t, s.t, 0.45);
       x.save();
       x.translate(W * fx, H * fy);
@@ -204,7 +204,7 @@ const draw = {
 };
 
 export default {
-  id: 'karatula',
+  id: 'signboard',
   palette(h) {
     if (!h) return { bg: ['#efd2c6', '#ecdf9d', '#cfe889', '#8fe07c'].map(hex), ink: hex('#1c00ff'), tint: hex('#8a35c9'), panel: hex('#f8e70b') };
     const panel = hsl(h[0], 0.95, 0.6);

@@ -4,12 +4,12 @@ import { at, buildSong } from './lyrics.js';
 import { readCover } from './color.js';
 import { hash, forgetWidths } from './util.js';
 import sticker from './styles/sticker.js';
-import papel from './styles/papel.js';
-import tore from './styles/tore.js';
-import lawom from './styles/lawom.js';
-import karatula from './styles/karatula.js';
+import paper from './styles/paper.js';
+import tower from './styles/tower.js';
+import deep from './styles/deep.js';
+import signboard from './styles/signboard.js';
 
-export const STYLES = [sticker, papel, tore, lawom, karatula];
+export const STYLES = [sticker, paper, tower, deep, signboard];
 const FONTS = ['400 40px "Bowlby One"', '900 40px "Archivo"', 'italic 800 40px "Archivo"', '400 40px "Petit Formal Script"', '800 40px "Bodoni Moda"', '400 40px "Abril Fatface"'];
 
 export class Player {

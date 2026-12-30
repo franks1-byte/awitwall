@@ -23,10 +23,10 @@ Requires 64-bit Windows 10 (version 1809 or later) or Windows 11, and an interne
 | | |
 |---|---|
 | ![Sticker](docs/sticker.jpg) | **Sticker**: chunky 3D letters over a sunset with a jeepney, a parol and flowers. When the song has a cover, the album art joins the stickers. |
-| ![Papel](docs/papel.jpg) | **Papel** (paper): the line is typed out, the key word is circled by hand, and words such as *rain*, *puso* or *dagat* bring a small picture. |
-| ![Tore](docs/tore.jpg) | **Tore** (tower): every word is set on the corner of a tower that keeps growing, with a camera that follows. |
-| ![Lawom](docs/lawom.jpg) | **Lawom** (deep, in Bisaya): one word at a time, while the words already sung sink into the distance. |
-| ![Karatula](docs/karatula.jpg) | **Karatula** (signboard): each phrase becomes its own small poster, with letters that swell, scatter or fall. |
+| ![Paper](docs/paper.jpg) | **Paper**: the line is typed out, the key word is circled by hand, and words such as *rain*, *heart* or *ocean* bring a small picture. |
+| ![Tower](docs/tower.jpg) | **Tower**: every word is set on the corner of a tower that keeps growing, with a camera that follows. |
+| ![Deep](docs/deep.jpg) | **Deep**: one word at a time, while the words already sung sink into the distance. |
+| ![Signboard](docs/signboard.jpg) | **Signboard**: each phrase becomes its own small poster, with letters that swell, scatter or fall. |
 
 With **Auto**, the style changes during the song, and two monitors never show the same style at once. Colours are taken from the album cover.
 

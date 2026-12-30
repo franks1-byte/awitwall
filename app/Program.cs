@@ -23,8 +23,8 @@ sealed class App : ApplicationContext
 {
     static readonly (string id, string name)[] Styles =
     {
-        ("auto", "Auto (changes during the song)"), ("sticker", "Sticker"), ("papel", "Papel"),
-        ("tore", "Tore"), ("lawom", "Lawom"), ("karatula", "Karatula"),
+        ("auto", "Auto (changes during the song)"), ("sticker", "Sticker"), ("paper", "Paper"),
+        ("tower", "Tower"), ("deep", "Deep"), ("signboard", "Signboard"),
     };
 
     readonly Settings settings = Settings.Load();
@@ -233,7 +233,7 @@ sealed class App : ApplicationContext
         Directory.CreateDirectory(test!);
         for (var i = 0; i < 100 && !windows.All(w => w.Ready); i++) await Task.Delay(300);
         var ok = windows.All(w => w.Ready);
-        Publish(new Track("Kanta sa Dalan", "AwitWall", "", 40), "[00:02.00]City lights on the window\n[00:05.00]jeepney radio singing\n[00:08.00]the only song I know\n[00:12.00]Kanta lang", null);
+        Publish(new Track("Song for the Road", "AwitWall", "", 40), "[00:02.00]City lights on the window\n[00:05.00]jeepney radio singing\n[00:08.00]the only song I know\n[00:12.00]Sing along", null);
         var n = 0;
         foreach (var (id, _) in Styles.Skip(1))
         {

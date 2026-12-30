@@ -2,12 +2,12 @@
 const BAR = 2.5; // seconds, 96 beats per minute
 const SAMPLE = [
   'City lights on the window', 'rain along the road', 'jeepney radio singing', 'the only song I know',
-  'Kanta lang, kanta lang', 'hangtod sa buntag', 'Stars above the harbor', 'your heart is on the drum',
-  'Dance until the morning', 'and wait for the sun', 'Kanta lang, kanta lang', 'ayaw paghunong',
+  'Sing along, sing along', 'all the way back home', 'Stars above the harbor', 'your heart is on the drum',
+  'Dance until the morning', 'and wait for the sun', 'Sing along, sing along', 'never let it go',
 ];
 const stamp = (s) => `[${String(Math.floor(s / 60)).padStart(2, '0')}:${(s % 60).toFixed(2).padStart(5, '0')}]`;
 export const sample = {
-  title: 'Kanta sa Dalan', artist: 'AwitWall', duration: BAR * 15,
+  title: 'Song for the Road', artist: 'AwitWall', duration: BAR * 15,
   lrc: SAMPLE.map((l, i) => stamp(BAR * (i + 1)) + l).join('\n'),
 };
 
@@ -55,7 +55,7 @@ class Band {
   }
 }
 
-const NAMES = { auto: 'Auto', sticker: 'Sticker', papel: 'Papel', tore: 'Tore', lawom: 'Lawom', karatula: 'Karatula' };
+const NAMES = { auto: 'Auto', sticker: 'Sticker', paper: 'Paper', tower: 'Tower', deep: 'Deep', signboard: 'Signboard' };
 
 async function find(q) {
   const r = await fetch('https://lrclib.net/api/search?q=' + encodeURIComponent(q));

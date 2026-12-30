@@ -1,4 +1,4 @@
-// Lawom ("deep"): one word at a time; the ones already sung sink away into the distance.
+// Deep: one word at a time; the ones already sung sink away into the distance.
 import { FONT, bare, measure, outExpo, outCubic, prog, clamp, rand } from '../util.js';
 import { hex, hsl, css } from '../color.js';
 import { at, lineAlpha } from '../lyrics.js';
@@ -27,7 +27,7 @@ function sprite(text, color, blur) {
 }
 
 export default {
-  id: 'lawom',
+  id: 'deep',
   palette(h) {
     if (!h) return { bg: ['#1f0314', '#b8003a', '#f01a50', '#ffb3b4'].map(hex), ink: '#ffe6ef', ray: '#ffd3df' };
     return {

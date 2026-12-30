@@ -1,4 +1,4 @@
-// Tore: every word is set on the corner of a tower that keeps growing downwards.
+// Tower: every word is set on the corner of a tower that keeps growing downwards.
 import { FONT, bare, measure, outExpo, prog, clamp, lerp } from '../util.js';
 import { hex, hsl, css } from '../color.js';
 import { at, lineAlpha } from '../lyrics.js';
@@ -82,7 +82,7 @@ function build(song) {
 }
 
 export default {
-  id: 'tore',
+  id: 'tower',
   palette(h) {
     if (!h) return { bg: ['#12031f', '#3a0a63', '#8a0f7d', '#e0116f'].map(hex), ink: '#7df3ec' };
     return {

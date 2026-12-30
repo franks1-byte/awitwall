@@ -1,4 +1,4 @@
-// Words that bring a small picture with them in the Papel and Karatula styles.
+// Words that bring a small picture with them in the Paper and Signboard styles.
 // English, Tagalog and Bisaya.
 const LIST = `
 🚗 car cars kotse sakyanan auto|🚙 jeep jeepney dyip|🚌 bus|🚲 bike bisikleta|✈️ plane fly flying eroplano lipad lupad|🚀 rocket space

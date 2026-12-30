@@ -1,4 +1,4 @@
-// Papel ("paper"): a line typed on paper, with the key word circled by hand.
+// Paper: a line typed on paper, with the key word circled by hand.
 import { FONT, bare, measure, fit, layout, outExpo, outCubic, outBack, prog, clamp, rand, inOut } from '../util.js';
 import { hex, hsl, css } from '../color.js';
 import { at, lineAlpha } from '../lyrics.js';
@@ -6,7 +6,7 @@ import { picture } from '../pictures.js';
 
 function plan(line, W, H) {
   const key = W + 'x' + H;
-  if (line.papel?.key === key) return line.papel;
+  if (line.paper?.key === key) return line.paper;
   const maxW = W * (H > W ? 0.8 : 0.74);
   let size = H > W ? W * 0.105 : H * 0.092;
   const longest = line.words.reduce((a, w) => (w.text.length > a.length ? w.text : a), '');
@@ -32,13 +32,13 @@ function plan(line, W, H) {
     const pic = picture(w.text);
     if (pic && !pics.some((m) => m.pic === pic)) pics.push({ w, pic, above: ri === 0 });
   }));
-  return (line.papel = { key, rows, size, font, pics, star: key2 });
+  return (line.paper = { key, rows, size, font, pics, star: key2 });
 }
 
 const dark = (line) => Math.floor(line.i / 3) % 2 === 1;
 
 export default {
-  id: 'papel',
+  id: 'paper',
   palette(h) {
     const a = h ? hsl(h[0], 0.62, 0.42) : hex('#2f9b84'), a2 = h ? hsl(h[0], 0.6, 0.66) : hex('#57cfb0');
     const b = h ? hsl(h[1], 0.7, 0.8) : hex('#f3b6e4');
